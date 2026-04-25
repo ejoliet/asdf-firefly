@@ -1,0 +1,171 @@
+# Implementation Plan
+
+This plan tracks the staged implementation for `asdf-firefly`. Update it whenever scope or status changes.
+
+## Status Legend
+
+- `Not Started`: no implementation yet.
+- `Planned`: design is documented and ready to build.
+- `In Progress`: code is being implemented.
+- `Blocked`: waiting on a decision, dependency, or external behavior.
+- `Done`: implemented, tested, and documented.
+
+## Current Status
+
+The project currently has documentation only. No package scaffold, CLI entry point, tests, or implementation modules exist yet.
+
+## Phase 1: Project Scaffold
+
+Status: `Planned`
+
+Deliverables:
+
+- `pyproject.toml` with package metadata, console script, dependencies, and optional extras.
+- `src/asdf_firefly/` package layout.
+- `tests/` layout with minimal generated fixtures.
+- Basic CI-ready commands for `pytest`, `ruff check`, and `ruff format --check`.
+
+Acceptance criteria:
+
+- `asdf-firefly --help` runs.
+- `pytest` discovers the test suite.
+- Documentation commands reflect the actual package name and CLI entry point.
+
+## Phase 2: ASDF Inspection
+
+Status: `Planned`
+
+Deliverables:
+
+- `info` command.
+- `tree` command with `--depth`, `--types`, `--arrays`, and `--find`.
+- `get` command with slash-separated path resolution.
+- `validate` command using ASDF validation APIs.
+
+Relevant docs:
+
+- `README.md`: command examples.
+- `DEVELOPER.md`: ASDF navigation and core rules.
+
+Acceptance criteria:
+
+- Commands open ASDF files through context managers.
+- Large arrays are summarized, not printed.
+- Missing paths return the documented path-not-found exit code.
+
+## Phase 3: Object Discovery
+
+Status: `Planned`
+
+Deliverables:
+
+- Tree walker for scalar, mapping, array, table, and unsupported object classification.
+- `tables` command.
+- `images` command.
+- Conservative WCS metadata detection.
+
+Acceptance criteria:
+
+- Astropy tables and structured NumPy arrays are listed as table-like.
+- 2D arrays are listed as image-like.
+- Unsupported candidates include a reason.
+
+## Phase 4: Table Commands
+
+Status: `Planned`
+
+Deliverables:
+
+- `table show`.
+- `table export`.
+- `table open`.
+- Output formats: ECSV, CSV, FITS table, VOTable, and Parquet where optional dependencies are installed.
+
+Relevant docs:
+
+- Astropy Table unified I/O.
+- Firefly table documentation.
+
+Acceptance criteria:
+
+- Terminal previews are row-limited by default.
+- ECSV export preserves table metadata where Astropy supports it.
+- Unsupported format and optional dependency errors are clear.
+- Firefly handoff uses an exported temporary table file.
+
+## Phase 5: Image Commands
+
+Status: `Planned`
+
+Deliverables:
+
+- `image export`.
+- `image open`.
+- FITS export for 2D arrays.
+- Initial `--plane` support for 3D cubes.
+- Best-effort FITS WCS/header preservation.
+
+Relevant docs:
+
+- Astropy FITS I/O.
+- Firefly FITS visualization documentation.
+
+Acceptance criteria:
+
+- Exported FITS files can be opened by Astropy.
+- Firefly handoff uses a readable FITS file.
+- Warnings are emitted for metadata that cannot be represented in FITS.
+
+## Phase 6: Firefly Integration
+
+Status: `Planned`
+
+Deliverables:
+
+- Config file loading from `~/.config/asdf-firefly/config.toml`.
+- `ASDF_FIREFLY_URL` and `ASDF_FIREFLY_KEEP_TEMP` environment variable support.
+- Local and remote Firefly URL handling.
+- Temporary file retention with `--keep-temp`.
+
+Acceptance criteria:
+
+- A configured Firefly URL is used consistently by `table open` and `image open`.
+- Temporary files are cleaned up by default.
+- `--keep-temp` prints the retained file path.
+
+## Phase 7: Packaging And Release
+
+Status: `Planned`
+
+Deliverables:
+
+- Version command.
+- Build metadata.
+- Release notes template.
+- Contributor workflow documented.
+
+Acceptance criteria:
+
+- Package builds locally.
+- Installation exposes the console script.
+- README installation instructions match the package metadata.
+
+## Key Risks
+
+- ASDF files can contain mission-specific tagged objects that require optional extension packages.
+- WCS conversion from ASDF/GWCS to FITS headers may be partial or impossible for some data products.
+- Firefly handoff behavior depends on deployment configuration and may require server-side file access or URL-accessible files.
+- Large arrays and tables can cause accidental memory pressure if previews or exports are not bounded.
+
+## Open Decisions
+
+- Choose `typer` or `click` for the CLI implementation.
+- Decide whether to make `asdf-astropy` a required dependency or an optional astronomy extra.
+- Decide the exact Firefly open mechanism for local files: Python wrapper, URL launch, upload endpoint, or deployment-specific plugin.
+- Decide whether `fits-header` should inspect only embedded FITS metadata or also synthesized FITS headers from ASDF metadata.
+
+## Verification Sources
+
+- Context7 lookup for `/asdf-format/asdf`, `/astropy/astropy`, and `/textualize/rich`.
+- Web search and upstream docs for ASDF overview and standard.
+- GitHub and upstream docs for `Caltech-IPAC/firefly`, including FITS visualization, table display, and Python wrapper references.

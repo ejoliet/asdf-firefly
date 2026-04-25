@@ -1,0 +1,197 @@
+# Developer Guide
+
+This document captures the implementation assumptions for `asdf-firefly`. Keep it updated when the CLI contract, dependencies, or Firefly integration strategy changes.
+
+## Confirmed Technical Baseline
+
+The current design is based on these verified APIs and project facts:
+
+- ASDF Python exposes `asdf.open(...)`, context-manager usage, `af.tree`, `af.info()`, `af.search(...)`, and `af.validate()`.
+- ASDF arrays may be loaded lazily or memory-mapped, so commands must keep the file context open while reading array data.
+- Astropy `Table.write(...)` supports astronomy table formats including ECSV, FITS tables, VOTable, and Parquet, with optional dependencies for some formats.
+- Astropy FITS APIs can write image arrays through `astropy.io.fits.PrimaryHDU`, `ImageHDU`, `HDUList`, and `writeto(...)`.
+- Rich provides `Tree` and `Table` renderers suitable for terminal metadata browsing and bounded table previews.
+- Firefly is a web-based IPAC astronomy UI framework with FITS/HiPS visualization, table display, plotting, and Python wrapper documentation in the upstream repository.
+- Firefly does not need native ASDF support for this CLI. The CLI should export FITS and table products that Firefly already understands.
+
+References are listed in `README.md`.
+
+## Architecture
+
+Use a small layered design:
+
+```text
+CLI commands
+  -> ASDF inspection services
+  -> conversion/export services
+  -> Firefly launch/open services
+  -> terminal rendering services
+```
+
+Recommended package layout:
+
+```text
+src/asdf_firefly/
+  __init__.py
+  cli.py
+  asdf_nav.py
+  discovery.py
+  tables.py
+  images.py
+  firefly.py
+  render.py
+  config.py
+  errors.py
+tests/
+  data/
+  test_asdf_nav.py
+  test_discovery.py
+  test_tables.py
+  test_images.py
+  test_cli.py
+```
+
+## Dependency Roles
+
+- `asdf`: open ASDF files, validate files, inspect `af.tree`, use `af.search` where it fits user-facing search.
+- `asdf-astropy`: load Astropy-aware tagged objects when needed for coordinates, WCS, tables, and units.
+- `astropy`: normalize tables, write FITS images, preserve WCS metadata where possible, write ECSV/FITS/VOTable/Parquet.
+- `numpy`: identify array-like data and inspect shape, dtype, dimensionality, masks, and finite statistics.
+- `rich`: render bounded trees and table previews.
+- `typer` or `click`: implement the CLI. Pick one before coding and keep commands consistent.
+- `platformdirs`: locate config and cache directories.
+- `requests` or `httpx`: check Firefly reachability if remote open support needs HTTP probing.
+
+## Core Rules
+
+- Never dump full arrays or large tables to the terminal by default.
+- Keep ASDF files open while accessing memory-mapped arrays.
+- Treat ASDF metadata as a hierarchical header, not as flat FITS cards.
+- Preserve metadata and WCS when exporting; report what could not be preserved.
+- Use explicit output paths for persistent exports and temporary directories for Firefly handoff.
+- Make destructive writes opt-in with `--overwrite`.
+- Prefer ECSV for lossless human-readable table export.
+- Prefer FITS for image handoff to Firefly.
+- Return stable exit codes documented in `README.md`.
+
+## Command Design
+
+Top-level commands:
+
+```text
+asdf-firefly info FILE
+asdf-firefly tree FILE
+asdf-firefly get FILE PATH
+asdf-firefly validate FILE
+asdf-firefly tables FILE
+asdf-firefly table show FILE PATH
+asdf-firefly table export FILE PATH OUTPUT
+asdf-firefly table open FILE PATH
+asdf-firefly images FILE
+asdf-firefly image export FILE PATH OUTPUT
+asdf-firefly image open FILE PATH
+asdf-firefly fits-header FILE
+```
+
+Command behavior should be deterministic and scriptable. Avoid interactive prompts unless an explicit future `browse` mode is added.
+
+## ASDF Navigation
+
+Path syntax should be slash-separated:
+
+```text
+/meta/instrument/name
+/science/data
+/source_catalog
+```
+
+Implementation notes:
+
+- Resolve paths against `af.tree`.
+- Support dictionary keys and list indexes.
+- Print clear errors for missing paths.
+- Summarize values by type: scalar, mapping, sequence, table, array, object.
+- Use `af.search(...)` for text search, type search, or future advanced filters when its behavior matches the CLI contract.
+
+## Object Discovery
+
+Discovery should walk the tree and classify nodes:
+
+- Scalar metadata: strings, numbers, booleans, null values.
+- Mapping metadata: dictionaries and ASDF objects with mapping-like behavior.
+- Table-like objects: `astropy.table.Table`, `QTable`, structured NumPy arrays, and objects convertible to `Table`.
+- Image-like arrays: 2D arrays by default; optional support for 3D cubes with `--plane`.
+- WCS-bearing objects: objects with recognizable WCS/GWCS metadata or FITS-compatible WCS conversion.
+
+Classification should be conservative. If a node cannot be safely converted, list it as unsupported with a reason instead of guessing.
+
+## Table Export
+
+Table commands should normalize data to an Astropy `Table` or `QTable`.
+
+Supported initial formats:
+
+- `ecsv`: preferred human-readable round-trip format.
+- `csv`: broad compatibility, metadata loss expected.
+- `fits`: useful for astronomy tooling and Firefly table handoff.
+- `votable`: useful for VO-oriented tooling and Firefly table handoff.
+- `parquet`: useful for large tables when optional dependencies are installed.
+
+Report optional dependency failures clearly, especially for Parquet.
+
+## Image Export
+
+Image commands should normalize image-like arrays to FITS:
+
+- 2D arrays become a primary HDU or named image extension.
+- 3D cubes require `--plane` for initial implementation.
+- WCS metadata should be written to the FITS header when it can be represented safely.
+- Units, exposure metadata, object name, instrument, and observation metadata should be copied where practical.
+- Unsupported metadata should be recorded in a warning rather than silently discarded.
+
+## Firefly Integration
+
+Initial implementation should use a handoff model:
+
+1. Export a temporary FITS image or supported table file.
+2. Confirm the target file exists and is readable.
+3. Launch or open Firefly with a configured URL when possible.
+4. Keep temporary files until Firefly has loaded them, or retain them with `--keep-temp`.
+
+Future work may use Firefly's Python wrapper or JavaScript APIs for deeper session control.
+
+Configuration keys:
+
+```toml
+[firefly]
+url = "http://localhost:8080/firefly"
+keep_temp = false
+```
+
+## Testing Strategy
+
+Use focused test fixtures:
+
+- Minimal ASDF file with scalar metadata.
+- ASDF file with nested metadata.
+- ASDF file with a 2D NumPy array.
+- ASDF file with an Astropy table.
+- ASDF file with a structured NumPy array.
+- ASDF file with WCS-like metadata if supported.
+
+Test layers:
+
+- Unit tests for path resolution and classification.
+- Export tests that read generated products back with Astropy.
+- CLI tests with `CliRunner` or subprocess invocation.
+- Firefly tests should mock browser/server opening unless an integration environment is explicitly enabled.
+
+## Documentation Maintenance
+
+When adding or changing commands:
+
+- Update `README.md` command examples.
+- Update this developer guide if architecture or dependencies change.
+- Update `IMPLEMENTATION_PLAN.md` status and next steps.
+- Update `CONTRIBUTING.md` if workflow expectations change.
+- Add or update tests in the same pull request.
