@@ -1,6 +1,6 @@
 # Implementation Plan
 
-This plan tracks the staged implementation for `asdf-firefly`. Update it whenever scope or status changes.
+This plan tracks the staged implementation for `asdf-firefly`, focused on Roman Space Telescope ASDF products. Update it whenever scope or status changes.
 
 ## Status Legend
 
@@ -12,7 +12,7 @@ This plan tracks the staged implementation for `asdf-firefly`. Update it wheneve
 
 ## Current Status
 
-The project currently has documentation only. No package scaffold, CLI entry point, tests, or implementation modules exist yet.
+The project currently has documentation only. No package scaffold, CLI entry point, tests, or implementation modules exist yet. The documented scope is Roman WFI ASDF inspection and Firefly handoff.
 
 ## Phase 1: Project Scaffold
 
@@ -29,7 +29,7 @@ Acceptance criteria:
 
 - `asdf-firefly --help` runs.
 - `pytest` discovers the test suite.
-- Documentation commands reflect the actual package name and CLI entry point.
+- Documentation commands reflect the actual package name, CLI entry point, and Roman product examples.
 
 ## Phase 2: ASDF Inspection
 
@@ -152,7 +152,7 @@ Acceptance criteria:
 
 ## Key Risks
 
-- ASDF files can contain mission-specific tagged objects that require optional extension packages.
+- Roman ASDF files can contain mission-specific tagged objects that require optional extension packages.
 - WCS conversion from ASDF/GWCS to FITS headers may be partial or impossible for some data products.
 - Firefly handoff behavior depends on deployment configuration and may require server-side file access or URL-accessible files.
 - Large arrays and tables can cause accidental memory pressure if previews or exports are not bounded.
@@ -161,6 +161,7 @@ Acceptance criteria:
 
 - Choose `typer` or `click` for the CLI implementation.
 - Decide whether to make `asdf-astropy` a required dependency or an optional astronomy extra.
+- Decide which Roman ASDF extension package or packages are required for real Roman WFI files.
 - Decide the exact Firefly open mechanism for local files: Python wrapper, URL launch, upload endpoint, or deployment-specific plugin.
 - Decide whether `fits-header` should inspect only embedded FITS metadata or also synthesized FITS headers from ASDF metadata.
 
@@ -168,4 +169,5 @@ Acceptance criteria:
 
 - Context7 lookup for `/asdf-format/asdf`, `/astropy/astropy`, and `/textualize/rich`.
 - Web search and upstream docs for ASDF overview and standard.
+- Upstream Roman ASDF data model and extension package documentation.
 - GitHub and upstream docs for `Caltech-IPAC/firefly`, including FITS visualization, table display, and Python wrapper references.

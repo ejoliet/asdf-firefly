@@ -1,14 +1,14 @@
 # asdf-firefly
 
-`asdf-firefly` is a command-line tool for inspecting astronomy ASDF files, navigating their metadata tree, previewing tabular data, and opening FITS-compatible image data in [Firefly](https://github.com/Caltech-IPAC/firefly).
+`asdf-firefly` is a command-line tool for inspecting Roman Space Telescope ASDF files, navigating their metadata tree, previewing tabular data, and opening FITS-compatible image data in [Firefly](https://github.com/Caltech-IPAC/firefly).
 
-ASDF, the Advanced Scientific Data Format, stores hierarchical metadata and binary arrays in a versioned scientific data container. This tool is designed for quick terminal exploration before handing visual inspection to Firefly's browser-based FITS image and table viewers.
+ASDF, the Advanced Scientific Data Format, stores hierarchical metadata and binary arrays in a versioned scientific data container. This tool is designed for quick terminal exploration of Roman WFI products before handing visual inspection to Firefly's browser-based FITS image and table viewers.
 
 ## Features
 
 - Navigate an ASDF file's header and metadata tree from the terminal.
 - Search, filter, and print selected metadata paths.
-- Discover arrays, tables, and FITS-like image products inside an ASDF file.
+- Discover arrays, tables, and FITS-like image products inside a Roman ASDF file.
 - Preview tabular data as aligned terminal output, CSV, ECSV, Parquet, or VOTable.
 - Extract image-like arrays to temporary FITS files.
 - Open extracted FITS images in Firefly for interactive visualization.
@@ -35,43 +35,43 @@ pip install -e ".[dev]"
 Inspect the top-level ASDF metadata:
 
 ```bash
-asdf-firefly info jwst-product.asdf
+asdf-firefly info roman-wfi-product.asdf
 ```
 
 Browse the ASDF tree:
 
 ```bash
-asdf-firefly tree jwst-product.asdf
+asdf-firefly tree roman-wfi-product.asdf
 ```
 
 Show a specific metadata path:
 
 ```bash
-asdf-firefly get jwst-product.asdf /meta/instrument
+asdf-firefly get roman-wfi-product.asdf /meta/instrument
 ```
 
 Validate an ASDF file:
 
 ```bash
-asdf-firefly validate jwst-product.asdf
+asdf-firefly validate roman-wfi-product.asdf
 ```
 
 List table-like objects:
 
 ```bash
-asdf-firefly tables jwst-product.asdf
+asdf-firefly tables roman-wfi-product.asdf
 ```
 
 Preview a table in the terminal:
 
 ```bash
-asdf-firefly table show jwst-product.asdf /source_catalog --limit 20
+asdf-firefly table show roman-wfi-product.asdf /catalog --limit 20
 ```
 
 Open an image-like array in Firefly:
 
 ```bash
-asdf-firefly image open jwst-product.asdf /science/data --firefly
+asdf-firefly image open roman-wfi-product.asdf /data --firefly
 ```
 
 ## Command Overview
@@ -87,9 +87,9 @@ asdf-firefly info FILE.asdf
 Example output:
 
 ```text
-File: jwst-product.asdf
+File: roman-wfi-product.asdf
 ASDF standard: 1.6.0
-Tree keys: asdf_library, history, meta, science, source_catalog
+Tree keys: asdf_library, history, meta, data, dq, err, catalog
 Arrays: 3
 Tables: 1
 FITS-like images: 1
@@ -152,7 +152,7 @@ Example output:
 
 ```text
 Path              Rows    Columns    Type
-/source_catalog   4382    14         astropy.table.Table
+/catalog          4382    14         astropy.table.Table
 /dq_summary       128     6          structured ndarray
 ```
 
@@ -161,16 +161,16 @@ Path              Rows    Columns    Type
 Preview tabular data in the terminal.
 
 ```bash
-asdf-firefly table show FILE.asdf /source_catalog
+asdf-firefly table show FILE.asdf /catalog
 ```
 
 Useful options:
 
 ```bash
-asdf-firefly table show FILE.asdf /source_catalog --columns ra,dec,flux
-asdf-firefly table show FILE.asdf /source_catalog --where "flux > 10"
-asdf-firefly table show FILE.asdf /source_catalog --limit 50
-asdf-firefly table show FILE.asdf /source_catalog --sort flux --descending
+asdf-firefly table show FILE.asdf /catalog --columns ra,dec,flux
+asdf-firefly table show FILE.asdf /catalog --where "flux > 10"
+asdf-firefly table show FILE.asdf /catalog --limit 50
+asdf-firefly table show FILE.asdf /catalog --sort flux --descending
 ```
 
 ### `table export`
@@ -178,7 +178,7 @@ asdf-firefly table show FILE.asdf /source_catalog --sort flux --descending
 Export tabular data for use in other tools.
 
 ```bash
-asdf-firefly table export FILE.asdf /source_catalog catalog.csv
+asdf-firefly table export FILE.asdf /catalog catalog.csv
 ```
 
 Supported output formats:
@@ -192,7 +192,7 @@ Supported output formats:
 The output format is inferred from the filename unless `--format` is provided.
 
 ```bash
-asdf-firefly table export FILE.asdf /source_catalog catalog.vot --format votable
+asdf-firefly table export FILE.asdf /catalog catalog.vot --format votable
 ```
 
 ### `table open`
@@ -200,7 +200,7 @@ asdf-firefly table export FILE.asdf /source_catalog catalog.vot --format votable
 Export a table to a temporary file and open it in Firefly.
 
 ```bash
-asdf-firefly table open FILE.asdf /source_catalog --firefly
+asdf-firefly table open FILE.asdf /catalog --firefly
 ```
 
 If the table includes sky coordinates such as `ra` and `dec`, Firefly can use them for plotting and image overlays when paired with a loaded image.
@@ -217,8 +217,8 @@ Example output:
 
 ```text
 Path             Shape          Dtype      WCS
-/science/data    2048 x 2048    float32    yes
-/science/err     2048 x 2048    float32    yes
+/data            4096 x 4096    float32    yes
+/err             4096 x 4096    float32    yes
 ```
 
 ### `image export`
@@ -226,15 +226,15 @@ Path             Shape          Dtype      WCS
 Export an image-like ASDF array to FITS.
 
 ```bash
-asdf-firefly image export FILE.asdf /science/data science.fits
+asdf-firefly image export FILE.asdf /data science.fits
 ```
 
 Useful options:
 
 ```bash
-asdf-firefly image export FILE.asdf /science/data science.fits --hdu SCI
-asdf-firefly image export FILE.asdf /science/data science.fits --include-wcs
-asdf-firefly image export FILE.asdf /science/data science.fits --overwrite
+asdf-firefly image export FILE.asdf /data science.fits --hdu SCI
+asdf-firefly image export FILE.asdf /data science.fits --include-wcs
+asdf-firefly image export FILE.asdf /data science.fits --overwrite
 ```
 
 ### `image open`
@@ -242,19 +242,19 @@ asdf-firefly image export FILE.asdf /science/data science.fits --overwrite
 Export an image-like ASDF array to a temporary FITS file and open it in Firefly.
 
 ```bash
-asdf-firefly image open FILE.asdf /science/data --firefly
+asdf-firefly image open FILE.asdf /data --firefly
 ```
 
 Use a local Firefly server:
 
 ```bash
-asdf-firefly image open FILE.asdf /science/data --firefly-url http://localhost:8080/firefly
+asdf-firefly image open FILE.asdf /data --firefly-url http://localhost:8080/firefly
 ```
 
 Use an existing Firefly deployment:
 
 ```bash
-asdf-firefly image open FILE.asdf /science/data --firefly-url https://irsa.ipac.caltech.edu/applications/Firefly
+asdf-firefly image open FILE.asdf /data --firefly-url https://irsa.ipac.caltech.edu/applications/Firefly
 ```
 
 ## Header Navigation
@@ -291,7 +291,7 @@ Firefly is a web-based astronomy visualization framework from IPAC. It provides 
 Example:
 
 ```bash
-asdf-firefly image open jwst-product.asdf /science/data --firefly --keep-temp
+asdf-firefly image open roman-wfi-product.asdf /data --firefly --keep-temp
 ```
 
 ## Configuration
@@ -320,40 +320,40 @@ export ASDF_FIREFLY_KEEP_TEMP=1
 
 ## Examples
 
-Find all paths related to WCS:
+Find all Roman WCS-related paths:
 
 ```bash
-asdf-firefly tree observation.asdf --find wcs
+asdf-firefly tree roman-wfi-product.asdf --find wcs
 ```
 
-Preview science metadata:
+Preview Roman observation metadata:
 
 ```bash
-asdf-firefly get observation.asdf /meta/observation --format yaml
+asdf-firefly get roman-wfi-product.asdf /meta/observation --format yaml
 ```
 
 Show a compact catalog preview:
 
 ```bash
-asdf-firefly table show observation.asdf /catalog --columns ra,dec,mag --limit 10
+asdf-firefly table show roman-wfi-product.asdf /catalog --columns ra,dec,mag --limit 10
 ```
 
 Export a source catalog:
 
 ```bash
-asdf-firefly table export observation.asdf /catalog sources.ecsv
+asdf-firefly table export roman-wfi-product.asdf /catalog sources.ecsv
 ```
 
 Open a science image in Firefly:
 
 ```bash
-asdf-firefly image open observation.asdf /data --firefly
+asdf-firefly image open roman-wfi-product.asdf /data --firefly
 ```
 
 Open a source catalog in Firefly:
 
 ```bash
-asdf-firefly table open observation.asdf /catalog --firefly
+asdf-firefly table open roman-wfi-product.asdf /catalog --firefly
 ```
 
 ## Exit Codes
@@ -391,7 +391,7 @@ Contributions should preserve the core workflow: inspect ASDF safely, summarize 
 - Multi-extension FITS export from grouped ASDF arrays.
 - Firefly session bundles containing image, catalog, and overlay state.
 - Remote ASDF file support via HTTP, S3, and authenticated archive URLs.
-- Plugin hooks for mission-specific ASDF data models.
+- Plugin hooks for Roman mission-specific ASDF data models.
 
 ## References
 

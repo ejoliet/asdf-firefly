@@ -1,6 +1,6 @@
 # Developer Guide
 
-This document captures the implementation assumptions for `asdf-firefly`. Keep it updated when the CLI contract, dependencies, or Firefly integration strategy changes.
+This document captures the implementation assumptions for `asdf-firefly`. Keep it updated when the CLI contract, Roman data model assumptions, dependencies, or Firefly integration strategy changes.
 
 ## Confirmed Technical Baseline
 
@@ -13,6 +13,7 @@ The current design is based on these verified APIs and project facts:
 - Rich provides `Tree` and `Table` renderers suitable for terminal metadata browsing and bounded table previews.
 - Firefly is a web-based IPAC astronomy UI framework with FITS/HiPS visualization, table display, plotting, and Python wrapper documentation in the upstream repository.
 - Firefly does not need native ASDF support for this CLI. The CLI should export FITS and table products that Firefly already understands.
+- The primary user-facing target is Roman Space Telescope WFI ASDF products. Generic ASDF behavior is useful only where it supports Roman inspection and export workflows.
 
 References are listed in `README.md`.
 
@@ -55,6 +56,7 @@ tests/
 
 - `asdf`: open ASDF files, validate files, inspect `af.tree`, use `af.search` where it fits user-facing search.
 - `asdf-astropy`: load Astropy-aware tagged objects when needed for coordinates, WCS, tables, and units.
+- Roman ASDF extension packages: support Roman mission-specific tagged objects where needed, preferably as optional dependencies until the required package surface is verified.
 - `astropy`: normalize tables, write FITS images, preserve WCS metadata where possible, write ECSV/FITS/VOTable/Parquet.
 - `numpy`: identify array-like data and inspect shape, dtype, dimensionality, masks, and finite statistics.
 - `rich`: render bounded trees and table previews.
@@ -67,7 +69,7 @@ tests/
 - Never dump full arrays or large tables to the terminal by default.
 - Keep ASDF files open while accessing memory-mapped arrays.
 - Treat ASDF metadata as a hierarchical header, not as flat FITS cards.
-- Preserve metadata and WCS when exporting; report what could not be preserved.
+- Preserve Roman observation metadata and WCS when exporting; report what could not be preserved.
 - Use explicit output paths for persistent exports and temporary directories for Firefly handoff.
 - Make destructive writes opt-in with `--overwrite`.
 - Prefer ECSV for lossless human-readable table export.
@@ -101,8 +103,8 @@ Path syntax should be slash-separated:
 
 ```text
 /meta/instrument/name
-/science/data
-/source_catalog
+/data
+/catalog
 ```
 
 Implementation notes:
@@ -147,6 +149,7 @@ Image commands should normalize image-like arrays to FITS:
 - 3D cubes require `--plane` for initial implementation.
 - WCS metadata should be written to the FITS header when it can be represented safely.
 - Units, exposure metadata, object name, instrument, and observation metadata should be copied where practical.
+- Roman-specific metadata should be copied conservatively into FITS headers only when it has a clear FITS representation.
 - Unsupported metadata should be recorded in a warning rather than silently discarded.
 
 ## Firefly Integration
@@ -173,11 +176,11 @@ keep_temp = false
 Use focused test fixtures:
 
 - Minimal ASDF file with scalar metadata.
-- ASDF file with nested metadata.
-- ASDF file with a 2D NumPy array.
-- ASDF file with an Astropy table.
-- ASDF file with a structured NumPy array.
-- ASDF file with WCS-like metadata if supported.
+- Roman-like ASDF file with nested `/meta` metadata.
+- Roman-like ASDF file with a 2D `/data` NumPy array.
+- Roman-like ASDF file with an Astropy `/catalog` table.
+- Roman-like ASDF file with a structured NumPy array.
+- Roman-like ASDF file with WCS metadata if supported.
 
 Test layers:
 

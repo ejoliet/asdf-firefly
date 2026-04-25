@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for improving `asdf-firefly`. The project goal is narrow: make ASDF files easier to inspect from the terminal and easier to hand off to Firefly for image and table visualization.
+Thanks for improving `asdf-firefly`. The project goal is narrow: make Roman Space Telescope ASDF files easier to inspect from the terminal and easier to hand off to Firefly for image and table visualization.
 
 ## Development Setup
 
@@ -24,11 +24,11 @@ Open or comment on an issue before large changes. Small documentation fixes, tes
 
 Good first contribution areas:
 
-- ASDF path navigation edge cases.
+- Roman ASDF path navigation edge cases.
 - Better table detection.
 - FITS export metadata preservation.
 - Firefly launch configuration.
-- Test fixtures for real-world ASDF structures.
+- Test fixtures for Roman-like ASDF structures.
 - Documentation examples.
 
 ## Coding Standards
@@ -49,7 +49,7 @@ Documentation is part of the feature. Every command-level change should update:
 - `DEVELOPER.md` for architecture, dependencies, or implementation rules.
 - `IMPLEMENTATION_PLAN.md` when the roadmap or status changes.
 
-Examples should use realistic astronomy names, stable paths, and explicit output files.
+Examples should use realistic Roman product names, stable Roman-like paths such as `/meta`, `/data`, `/err`, `/dq`, and `/catalog`, and explicit output files.
 
 ## Tests
 
@@ -94,7 +94,7 @@ Do not attach proprietary or embargoed science data to public issues. Provide a 
 
 Feature requests should describe:
 
-- The ASDF structure involved.
+- The Roman ASDF structure involved.
 - The desired CLI command or flag.
 - Whether the output is for terminal use, file export, or Firefly.
 - The expected behavior for large arrays or tables.
