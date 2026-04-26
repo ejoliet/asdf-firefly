@@ -67,14 +67,14 @@ V18: URI source resolver → preserve original URI in `asdf.open(..., uri=...)`.
 
 id|status|task|cites
 T1|x|scaffold package, CLI entry point, test layout|V13,V14,V15,I.*
-T2|.|implement ASDF inspection commands|V1,V2,V3,V4,V13,I.info,I.tree,I.get,I.validate
+T2|x|implement ASDF inspection commands|V1,V2,V3,V4,V13,I.info,I.tree,I.get,I.validate
 T3|.|implement object discovery commands|V2,V13,I.tables,I.images
 T4|.|implement table show/export/open|V2,V7,V11,V12,V13,I.table
 T5|.|implement image export/open|V2,V8,V9,V10,V11,V13,I.image
 T6|.|implement Firefly config/env/temp handling|V6,V11,V13,I.env,I.cfg
 T7|.|package/release workflow|V13,V14,I.*
 T8|.|resolve open decisions: `asdf-astropy`, Roman extensions, Firefly open mechanism, `fits-header` scope|§C,§I,§V
-T9|.|implement source resolver for local, HTTP(S), S3 ASDF inputs|V1,V16,V17,V18,I.arg
+T9|x|implement source resolver for local, HTTP(S), S3 ASDF inputs|V1,V16,V17,V18,I.arg
 
 ## §B
 

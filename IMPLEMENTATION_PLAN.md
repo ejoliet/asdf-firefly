@@ -39,7 +39,7 @@ Acceptance criteria:
 
 ## Phase 2: ASDF Inspection
 
-Status: `Planned`
+Status: `Done`
 
 Deliverables:
 
