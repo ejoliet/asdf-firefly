@@ -52,6 +52,45 @@ tests/
   test_cli.py
 ```
 
+## Local Development
+
+Create an isolated environment and install the package in editable mode:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[dev]"
+```
+
+Run the current test and style checks:
+
+```bash
+python -m pytest
+ruff check .
+ruff format --check .
+```
+
+Run the CLI after editable install:
+
+```bash
+asdf-firefly --help
+asdf-firefly --version
+```
+
+Run the CLI without installing, from a checkout:
+
+```bash
+PYTHONPATH=src python -m asdf_firefly.cli --help
+PYTHONPATH=src python -m asdf_firefly.cli --version
+```
+
+If a configured package index cannot provide build or dev dependencies, use an explicit working index for dev tools, then install the local package without dependency resolution:
+
+```bash
+python -m pip install pytest ruff -i https://pypi.org/simple
+python -m pip install -e . --no-deps --no-build-isolation
+```
+
 ## Dependency Roles
 
 - `asdf`: open ASDF files, validate files, inspect `af.tree`, use `af.search` where it fits user-facing search.
@@ -188,7 +227,7 @@ Test layers:
 
 - Unit tests for path resolution and classification.
 - Export tests that read generated products back with Astropy.
-- CLI tests with `CliRunner` or subprocess invocation.
+- CLI tests against `argparse` entry points and subprocess invocation.
 - Firefly tests should mock browser/server opening unless an integration environment is explicitly enabled.
 
 ## Documentation Maintenance
