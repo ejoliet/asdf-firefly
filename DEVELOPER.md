@@ -60,7 +60,7 @@ tests/
 - `astropy`: normalize tables, write FITS images, preserve WCS metadata where possible, write ECSV/FITS/VOTable/Parquet.
 - `numpy`: identify array-like data and inspect shape, dtype, dimensionality, masks, and finite statistics.
 - `rich`: render bounded trees and table previews.
-- `typer` or `click`: implement the CLI. Pick one before coding and keep commands consistent.
+- `argparse`: implement the initial CLI scaffold without external CLI framework dependencies.
 - `platformdirs`: locate config and cache directories.
 - `requests` or `httpx`: check Firefly reachability if remote open support needs HTTP probing.
 
@@ -96,6 +96,8 @@ asdf-firefly fits-header FILE
 ```
 
 Command behavior should be deterministic and scriptable. Avoid interactive prompts unless an explicit future `browse` mode is added.
+
+The initial scaffold uses Python's standard-library `argparse` to keep `asdf-firefly --help` verifiable before dependency installation is available. Revisit a higher-level CLI framework only if command complexity justifies the extra dependency.
 
 ## ASDF Navigation
 

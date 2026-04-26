@@ -1,0 +1,67 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "asdf-firefly"
+version = "0.1.0"
+description = "Inspect Roman WFI ASDF files and hand FITS/table products to Firefly."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+  { name = "asdf-firefly contributors" },
+]
+keywords = ["asdf", "astronomy", "firefly", "roman", "fits"]
+classifiers = [
+  "Development Status :: 2 - Pre-Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Astronomy",
+]
+dependencies = [
+  "asdf>=3.0",
+  "astropy>=6.0",
+  "numpy>=1.26",
+  "platformdirs>=4.0",
+  "rich>=13.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+  "ruff>=0.6",
+]
+parquet = [
+  "pyarrow>=15.0",
+]
+
+[project.scripts]
+asdf-firefly = "asdf_firefly.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/example/asdf-firefly"
+Repository = "https://github.com/example/asdf-firefly"
+Issues = "https://github.com/example/asdf-firefly/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 88
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.format]
+quote-style = "double"

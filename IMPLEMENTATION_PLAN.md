@@ -12,11 +12,17 @@ This plan tracks the staged implementation for `asdf-firefly`, focused on Roman 
 
 ## Current Status
 
-The project currently has documentation only. No package scaffold, CLI entry point, tests, or implementation modules exist yet. The documented scope is Roman WFI ASDF inspection and Firefly handoff.
+The project currently has documentation, an initial `SPEC.md`, and a completed package scaffold. The documented scope is Roman WFI ASDF inspection and Firefly handoff.
+
+Project spec:
+
+- Status: `Planned`
+- `SPEC.md` captures goals, constraints, CLI interfaces, invariants, tasks, and bug table in caveman format.
+- `FORMAT.md` is not present; spec formatting currently follows the installed `caveman` skill grammar.
 
 ## Phase 1: Project Scaffold
 
-Status: `Planned`
+Status: `Done`
 
 Deliverables:
 
@@ -159,7 +165,6 @@ Acceptance criteria:
 
 ## Open Decisions
 
-- Choose `typer` or `click` for the CLI implementation.
 - Decide whether to make `asdf-astropy` a required dependency or an optional astronomy extra.
 - Decide which Roman ASDF extension package or packages are required for real Roman WFI files.
 - Decide the exact Firefly open mechanism for local files: Python wrapper, URL launch, upload endpoint, or deployment-specific plugin.

@@ -375,7 +375,7 @@ The intended implementation stack is:
 - [`asdf`](https://github.com/asdf-format/asdf) for ASDF reading and validation.
 - [`astropy`](https://www.astropy.org/) for tables, FITS export, WCS handling, and units.
 - [`rich`](https://github.com/Textualize/rich) for terminal tree and table rendering.
-- [`click`](https://click.palletsprojects.com/) or [`typer`](https://typer.tiangolo.com/) for the CLI.
+- Python standard-library `argparse` for the initial CLI scaffold.
 - Firefly for browser-based FITS image and table visualization.
 
 See [DEVELOPER.md](DEVELOPER.md) for architecture notes and [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) for the staged build plan.
