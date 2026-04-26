@@ -40,6 +40,10 @@ dev = [
 parquet = [
   "pyarrow>=15.0",
 ]
+remote = [
+  "fsspec>=2024.6",
+  "s3fs>=2024.6",
+]
 
 [project.scripts]
 asdf-firefly = "asdf_firefly.cli:main"

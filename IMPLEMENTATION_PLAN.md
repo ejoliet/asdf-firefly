@@ -12,7 +12,7 @@ This plan tracks the staged implementation for `asdf-firefly`, focused on Roman 
 
 ## Current Status
 
-The project currently has documentation, an initial `SPEC.md`, and a completed package scaffold. The documented scope is Roman WFI ASDF inspection and Firefly handoff.
+The project currently has documentation, an initial `SPEC.md`, and a completed package scaffold. The documented scope is Roman WFI ASDF inspection, efficient local and remote source access, and Firefly handoff.
 
 Project spec:
 
@@ -43,6 +43,7 @@ Status: `Planned`
 
 Deliverables:
 
+- Shared ASDF source resolver for local paths, HTTP(S) URLs, and S3 URIs.
 - `info` command.
 - `tree` command with `--depth`, `--types`, `--arrays`, and `--find`.
 - `get` command with slash-separated path resolution.
@@ -56,7 +57,10 @@ Relevant docs:
 Acceptance criteria:
 
 - Commands open ASDF files through context managers.
+- S3 sources are opened through `fsspec`/`s3fs` file-like objects when the `remote` extra is installed.
+- Missing remote dependencies produce a clear install hint.
 - Large arrays are summarized, not printed.
+- Metadata-only remote commands avoid whole-object downloads where a seekable stream is available.
 - Missing paths return the documented path-not-found exit code.
 
 ## Phase 3: Object Discovery
@@ -147,6 +151,7 @@ Deliverables:
 
 - Version command.
 - Build metadata.
+- Optional `remote` extra for S3 URI dependencies.
 - Release notes template.
 - Contributor workflow documented.
 
@@ -162,6 +167,7 @@ Acceptance criteria:
 - WCS conversion from ASDF/GWCS to FITS headers may be partial or impossible for some data products.
 - Firefly handoff behavior depends on deployment configuration and may require server-side file access or URL-accessible files.
 - Large arrays and tables can cause accidental memory pressure if previews or exports are not bounded.
+- Remote ASDF performance depends on ASDF block layout, seek behavior, cache configuration, object-store latency, and whether the command needs to materialize selected data.
 
 ## Open Decisions
 
@@ -169,10 +175,13 @@ Acceptance criteria:
 - Decide which Roman ASDF extension package or packages are required for real Roman WFI files.
 - Decide the exact Firefly open mechanism for local files: Python wrapper, URL launch, upload endpoint, or deployment-specific plugin.
 - Decide whether `fits-header` should inspect only embedded FITS metadata or also synthesized FITS headers from ASDF metadata.
+- Decide which remote authentication profiles, beyond the default S3/AWS provider chain, should be documented.
 
 ## Verification Sources
 
 - Context7 lookup for `/asdf-format/asdf`, `/astropy/astropy`, and `/textualize/rich`.
 - Web search and upstream docs for ASDF overview and standard.
+- ASDF Python `asdf.open(...)` API docs confirming file-like object and HTTP URI support.
+- fsspec and s3fs docs confirming protocol-prefixed file opening and seekable S3 file-like objects.
 - Upstream Roman ASDF data model and extension package documentation.
 - GitHub and upstream docs for `Caltech-IPAC/firefly`, including FITS visualization, table display, and Python wrapper references.

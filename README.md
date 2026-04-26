@@ -9,6 +9,7 @@ ASDF, the Advanced Scientific Data Format, stores hierarchical metadata and bina
 - Navigate an ASDF file's header and metadata tree from the terminal.
 - Search, filter, and print selected metadata paths.
 - Discover arrays, tables, and FITS-like image products inside a Roman ASDF file.
+- Operate on local ASDF files, HTTP(S) ASDF URLs, and S3 ASDF URIs without requiring a manual pre-download.
 - Preview tabular data as aligned terminal output, CSV, ECSV, Parquet, or VOTable.
 - Extract image-like arrays to temporary FITS files.
 - Open extracted FITS images in Firefly for interactive visualization.
@@ -18,6 +19,12 @@ ASDF, the Advanced Scientific Data Format, stores hierarchical metadata and bina
 
 ```bash
 pip install asdf-firefly
+```
+
+Install remote-object-store support when working with S3-hosted Roman products:
+
+```bash
+pip install "asdf-firefly[remote]"
 ```
 
 For development:
@@ -74,7 +81,22 @@ Open an image-like array in Firefly:
 asdf-firefly image open roman-wfi-product.asdf /data --firefly
 ```
 
+The `FILE.asdf` argument in commands may be a local path, an HTTP(S) URL, or an S3 URI when remote support is installed:
+
+```bash
+asdf-firefly info s3://roman-products/wfi/roman-wfi-product.asdf
+asdf-firefly tree https://archive.example.org/roman/roman-wfi-product.asdf --depth 2
+```
+
 ## Command Overview
+
+All commands that accept `FILE.asdf` accept the same input source forms:
+
+- Local paths such as `roman-wfi-product.asdf`.
+- HTTP(S) URLs supported directly by ASDF Python.
+- S3 URIs such as `s3://bucket/key.asdf` when the `remote` extra is installed.
+
+Remote sources are opened through seekable file-like objects where possible so metadata inspection and bounded previews do not force full array or table downloads. Commands that export or open data in Firefly may read the selected array or table because those commands explicitly require data materialization.
 
 ### `info`
 
@@ -309,6 +331,10 @@ max_width = 120
 
 [export]
 overwrite = false
+
+[remote]
+anonymous = false
+block_size = "default"
 ```
 
 Environment variables override configuration values:
@@ -375,6 +401,7 @@ The intended implementation stack is:
 - [`asdf`](https://github.com/asdf-format/asdf) for ASDF reading and validation.
 - [`astropy`](https://www.astropy.org/) for tables, FITS export, WCS handling, and units.
 - [`rich`](https://github.com/Textualize/rich) for terminal tree and table rendering.
+- [`fsspec`](https://filesystem-spec.readthedocs.io/) and [`s3fs`](https://s3fs.readthedocs.io/) for optional S3 URI access.
 - Python standard-library `argparse` for the initial CLI scaffold.
 - Firefly for browser-based FITS image and table visualization.
 
@@ -390,7 +417,7 @@ Contributions should preserve the core workflow: inspect ASDF safely, summarize 
 - Schema-aware metadata validation summaries.
 - Multi-extension FITS export from grouped ASDF arrays.
 - Firefly session bundles containing image, catalog, and overlay state.
-- Remote ASDF file support via HTTP, S3, and authenticated archive URLs.
+- Authenticated archive URL profiles beyond baseline HTTP(S) and S3 object access.
 - Plugin hooks for Roman mission-specific ASDF data models.
 
 ## References
@@ -398,6 +425,8 @@ Contributions should preserve the core workflow: inspect ASDF safely, summarize 
 - [ASDF documentation](https://www.asdf-format.org/en/latest/overview.html)
 - [ASDF standard](https://www.asdf-format.org/projects/asdf-standard/en/)
 - [ASDF Python implementation](https://github.com/asdf-format/asdf)
+- [fsspec documentation](https://filesystem-spec.readthedocs.io/)
+- [s3fs documentation](https://s3fs.readthedocs.io/)
 - [Firefly GitHub repository](https://github.com/Caltech-IPAC/firefly)
 - [Firefly image visualization documentation](https://exoplanetarchive.ipac.caltech.edu/firefly/onlinehelp/firefly/visualization.html)
 - [Firefly table documentation](https://exoplanetarchive.ipac.caltech.edu/firefly/onlinehelp/firefly/tables.html)

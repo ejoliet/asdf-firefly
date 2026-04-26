@@ -7,7 +7,10 @@ This document captures the implementation assumptions for `asdf-firefly`. Keep i
 The current design is based on these verified APIs and project facts:
 
 - ASDF Python exposes `asdf.open(...)`, context-manager usage, `af.tree`, `af.info()`, `af.search(...)`, and `af.validate()`.
+- ASDF Python `asdf.open(...)` accepts local path strings, HTTP URI strings, and Python file-like objects.
 - ASDF arrays may be loaded lazily or memory-mapped, so commands must keep the file context open while reading array data.
+- `fsspec.open(...)` accepts protocol-prefixed paths such as `s3://...` and returns file-like objects.
+- `s3fs` provides seekable binary file-like objects for S3 keys, with block caching and standard `read`, `tell`, and `seek` behavior.
 - Astropy `Table.write(...)` supports astronomy table formats including ECSV, FITS tables, VOTable, and Parquet, with optional dependencies for some formats.
 - Astropy FITS APIs can write image arrays through `astropy.io.fits.PrimaryHDU`, `ImageHDU`, `HDUList`, and `writeto(...)`.
 - Rich provides `Tree` and `Table` renderers suitable for terminal metadata browsing and bounded table previews.
@@ -35,6 +38,7 @@ Recommended package layout:
 src/asdf_firefly/
   __init__.py
   cli.py
+  sources.py
   asdf_nav.py
   discovery.py
   tables.py
@@ -101,12 +105,16 @@ python -m pip install -e . --no-deps --no-build-isolation
 - `rich`: render bounded trees and table previews.
 - `argparse`: implement the initial CLI scaffold without external CLI framework dependencies.
 - `platformdirs`: locate config and cache directories.
+- `fsspec`: optional remote source abstraction for URI-style inputs and cache wrappers.
+- `s3fs`: optional S3 filesystem implementation for `s3://` ASDF sources.
 - `requests` or `httpx`: check Firefly reachability if remote open support needs HTTP probing.
 
 ## Core Rules
 
 - Never dump full arrays or large tables to the terminal by default.
+- Do not download full remote ASDF objects unless the command explicitly requires the selected data or a seekable stream cannot be provided.
 - Keep ASDF files open while accessing memory-mapped arrays.
+- Keep both ASDF and remote source contexts open while accessing lazy data from URI sources.
 - Treat ASDF metadata as a hierarchical header, not as flat FITS cards.
 - Preserve Roman observation metadata and WCS when exporting; report what could not be preserved.
 - Use explicit output paths for persistent exports and temporary directories for Firefly handoff.
@@ -134,9 +142,29 @@ asdf-firefly image open FILE PATH
 asdf-firefly fits-header FILE
 ```
 
+`FILE` means an ASDF source, not only a local filesystem path. Supported source forms:
+
+- Local paths.
+- HTTP(S) URLs handled by ASDF Python.
+- S3 URIs handled through `fsspec` and `s3fs` when the optional remote dependencies are installed.
+
 Command behavior should be deterministic and scriptable. Avoid interactive prompts unless an explicit future `browse` mode is added.
 
 The initial scaffold uses Python's standard-library `argparse` to keep `asdf-firefly --help` verifiable before dependency installation is available. Revisit a higher-level CLI framework only if command complexity justifies the extra dependency.
+
+## Source Access
+
+All commands should open ASDF inputs through a single source resolver before calling `asdf.open(...)`.
+
+Implementation notes:
+
+- Use direct local paths for local files so memory mapping remains available where ASDF supports it.
+- Pass HTTP(S) URI strings directly to `asdf.open(...)` unless a later requirement needs explicit HTTP configuration.
+- Open `s3://` sources with `fsspec.open(..., mode="rb")` and pass the resulting file-like object plus the original URI to `asdf.open(fd, uri=source_uri)`.
+- Prefer seekable, cached remote streams over whole-object temporary downloads.
+- If a full local copy is required as a fallback, report that behavior clearly for large files.
+- Surface missing optional remote dependencies as actionable errors that mention installing `asdf-firefly[remote]`.
+- Credentials should come from the normal S3/AWS provider chain or explicit future config; do not add prompts for credentials.
 
 ## ASDF Navigation
 
@@ -210,6 +238,10 @@ Configuration keys:
 [firefly]
 url = "http://localhost:8080/firefly"
 keep_temp = false
+
+[remote]
+anonymous = false
+block_size = "default"
 ```
 
 ## Testing Strategy
@@ -217,6 +249,7 @@ keep_temp = false
 Use focused test fixtures:
 
 - Minimal ASDF file with scalar metadata.
+- Source resolver tests for local path, HTTP URL pass-through, missing `s3fs`, and mocked S3 file-like opening.
 - Roman-like ASDF file with nested `/meta` metadata.
 - Roman-like ASDF file with a 2D `/data` NumPy array.
 - Roman-like ASDF file with an Astropy `/catalog` table.

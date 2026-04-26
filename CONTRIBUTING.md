@@ -18,6 +18,12 @@ If optional export formats are being worked on, install the matching extras once
 pip install -e ".[dev,parquet]"
 ```
 
+If remote source support is being worked on, install the remote extra:
+
+```bash
+pip install -e ".[dev,remote]"
+```
+
 ## Before You Start
 
 Open or comment on an issue before large changes. Small documentation fixes, test improvements, and narrowly scoped bug fixes can go straight to a pull request.
@@ -28,6 +34,7 @@ Good first contribution areas:
 - Better table detection.
 - FITS export metadata preservation.
 - Firefly launch configuration.
+- Efficient remote ASDF access for HTTP(S) and S3 sources.
 - Test fixtures for Roman-like ASDF structures.
 - Documentation examples.
 
@@ -36,7 +43,9 @@ Good first contribution areas:
 - Keep commands scriptable and deterministic.
 - Preserve existing command names and flags unless a change is explicitly approved.
 - Avoid loading large ASDF arrays unless the command requires data access.
+- Avoid downloading full remote ASDF objects unless the command explicitly requires selected data or a documented fallback is necessary.
 - Keep ASDF files open while reading memory-mapped array data.
+- Keep remote file-like contexts open while ASDF lazy data may still be accessed.
 - Summarize large values by default.
 - Use typed functions for core logic where practical.
 - Put user-facing failures in project-specific exceptions with clear messages.
@@ -71,6 +80,7 @@ If a test requires Firefly, mark it as an integration test and make it opt-in. T
 - User-facing command behavior is documented.
 - New behavior is covered by tests or has a clear reason it is not.
 - Large ASDF data is not loaded unnecessarily.
+- Remote ASDF data is not downloaded wholesale for metadata-only commands when seekable access is available.
 - Temporary export files are cleaned up unless `--keep-temp` is used.
 - Errors use documented exit codes where applicable.
 - Relevant docs are updated.
@@ -83,6 +93,7 @@ Include:
 - Python version and operating system.
 - ASDF package version.
 - Astropy package version.
+- Remote dependency versions, such as `fsspec` and `s3fs`, if the input is a URI.
 - Firefly URL or deployment mode if relevant.
 - The exact command that failed.
 - The error output.

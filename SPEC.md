@@ -3,6 +3,7 @@
 ## §G
 
 `asdf-firefly` CLI → inspect Roman WFI ASDF metadata, bounded previews, export Firefly-compatible FITS/table products.
+Inputs may be local ASDF paths or remote ASDF URIs incl HTTP(S), S3.
 
 ## §C
 
@@ -10,16 +11,20 @@
 - Roman WFI target; generic ASDF only where supports Roman inspection/export
 - ASDF tree = navigable header; not flat FITS cards
 - large arrays/tables ⊥ load/print unless command explicitly requires
+- remote ASDF objects ⊥ whole download unless selected data/export requires or seekable stream unavailable
 - ASDF file context ! open while accessing lazy/memmap data
+- remote source context ! open while ASDF lazy data reachable
 - Firefly integration = export-and-open handoff until deeper API documented
 - persistent writes ! explicit output path; destructive overwrite ! `--overwrite`
 - temp Firefly products cleaned by default; retained on `--keep-temp`
 - command behavior deterministic & scriptable; prompts ⊥ initial CLI
 - initial CLI scaffold uses stdlib `argparse`
+- S3 support optional extra via `fsspec` + `s3fs`
 - errors ! clear exit codes per `README.md`
 
 ## §I
 
+- arg: `FILE` = local path | HTTP(S) URL | S3 URI
 - cmd: `asdf-firefly info FILE` → compact ASDF summary
 - cmd: `asdf-firefly tree FILE` → metadata tree; opts `--depth`, `--arrays`, `--types`, `--find`
 - cmd: `asdf-firefly get FILE PATH` → value summary; formats `text|json|yaml`
@@ -35,6 +40,7 @@
 - env: `ASDF_FIREFLY_URL` ? override Firefly URL
 - env: `ASDF_FIREFLY_KEEP_TEMP` ? override temp retention
 - cfg: `~/.config/asdf-firefly/config.toml` → `[firefly]`, `[display]`, `[export]`
+- cfg: `[remote]` → S3 anon/cache opts TBD
 
 ## §V
 
@@ -53,6 +59,9 @@ V12: optional dependency missing → clear action/error, not traceback.
 V13: docs changed with command behavior changes.
 V14: implementation status changes → `IMPLEMENTATION_PLAN.md` updated same change.
 V15: tests added with behavior changes once package scaffold exists.
+V16: metadata-only remote commands → no whole-object download when seekable source available.
+V17: S3 source without optional deps → clear install hint for `asdf-firefly[remote]`.
+V18: URI source resolver → preserve original URI in `asdf.open(..., uri=...)`.
 
 ## §T
 
@@ -65,6 +74,7 @@ T5|.|implement image export/open|V2,V8,V9,V10,V11,V13,I.image
 T6|.|implement Firefly config/env/temp handling|V6,V11,V13,I.env,I.cfg
 T7|.|package/release workflow|V13,V14,I.*
 T8|.|resolve open decisions: `asdf-astropy`, Roman extensions, Firefly open mechanism, `fits-header` scope|§C,§I,§V
+T9|.|implement source resolver for local, HTTP(S), S3 ASDF inputs|V1,V16,V17,V18,I.arg
 
 ## §B
 
