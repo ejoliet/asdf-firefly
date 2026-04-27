@@ -20,6 +20,7 @@ Inputs may be local ASDF paths or remote ASDF URIs incl HTTP(S), S3.
 - command behavior deterministic & scriptable; prompts ⊥ initial CLI
 - initial CLI scaffold uses stdlib `argparse`
 - S3 support optional extra via `fsspec` + `s3fs`
+- Roman tagged-object support optional extra via `asdf-astropy`, `gwcs`, `roman-datamodels`
 - errors ! clear exit codes per `README.md`
 
 ## §I
@@ -41,6 +42,7 @@ Inputs may be local ASDF paths or remote ASDF URIs incl HTTP(S), S3.
 - env: `ASDF_FIREFLY_KEEP_TEMP` ? override temp retention
 - cfg: `~/.config/asdf-firefly/config.toml` → `[firefly]`, `[display]`, `[export]`
 - cfg: `[remote]` → S3 anon/cache opts TBD
+- extra: `roman` → Roman ASDF extension support
 
 ## §V
 
@@ -62,6 +64,7 @@ V15: tests added with behavior changes once package scaffold exists.
 V16: metadata-only remote commands → no whole-object download when seekable source available.
 V17: S3 source without optional deps → clear install hint for `asdf-firefly[remote]`.
 V18: URI source resolver → preserve original URI in `asdf.open(..., uri=...)`.
+V19: missing Roman ASDF extensions → warning OK; metadata inspection still works where raw fallback sufficient.
 
 ## §T
 
@@ -73,7 +76,7 @@ T4|.|implement table show/export/open|V2,V7,V11,V12,V13,I.table
 T5|.|implement image export/open|V2,V8,V9,V10,V11,V13,I.image
 T6|.|implement Firefly config/env/temp handling|V6,V11,V13,I.env,I.cfg
 T7|.|package/release workflow|V13,V14,I.*
-T8|.|resolve open decisions: `asdf-astropy`, Roman extensions, Firefly open mechanism, `fits-header` scope|§C,§I,§V
+T8|.|resolve open decisions: Firefly open mechanism, `fits-header` scope, typed Roman object requirements|§C,§I,§V
 T9|x|implement source resolver for local, HTTP(S), S3 ASDF inputs|V1,V16,V17,V18,I.arg
 
 ## §B

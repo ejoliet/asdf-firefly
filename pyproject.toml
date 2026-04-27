@@ -44,6 +44,11 @@ remote = [
   "fsspec>=2024.6",
   "s3fs>=2024.6",
 ]
+roman = [
+  "asdf-astropy>=0.7",
+  "gwcs>=0.24",
+  "roman-datamodels>=0.23",
+]
 
 [project.scripts]
 asdf-firefly = "asdf_firefly.cli:main"

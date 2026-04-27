@@ -27,6 +27,12 @@ Install remote-object-store support when working with S3-hosted Roman products:
 pip install "asdf-firefly[remote]"
 ```
 
+Install Roman extension support to reduce ASDF warnings and enable mission-specific tagged objects:
+
+```bash
+pip install "asdf-firefly[roman]"
+```
+
 For development:
 
 ```bash
@@ -35,6 +41,22 @@ cd asdf-firefly
 python -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
+```
+
+Use the same Python environment for `pip` and `asdf-firefly`. If the console script is in a different environment than the dependencies, commands can fail with `ModuleNotFoundError`, such as `No module named 'asdf'`. Check with:
+
+```bash
+which python
+which pip
+which asdf-firefly
+python -m pip show asdf asdf-firefly
+```
+
+If a private package index rejects credentials, install from PyPI explicitly:
+
+```bash
+python -m pip install asdf astropy numpy platformdirs rich -i https://pypi.org/simple
+python -m pip install -e . --no-build-isolation
 ```
 
 ## Quick Start
@@ -161,6 +183,8 @@ Useful options:
 asdf-firefly validate FILE.asdf --strict
 asdf-firefly validate FILE.asdf --format json
 ```
+
+Roman products may emit warnings about missing ASDF extension packages, such as `roman_datamodels`, `asdf-astropy`, or `gwcs`. Basic metadata inspection can still work with raw Python fallback objects, but richer Roman, WCS, coordinate, and unit behavior requires the `roman` extra.
 
 ### `tables`
 
@@ -399,6 +423,7 @@ asdf-firefly table open roman-wfi-product.asdf /catalog --firefly
 The intended implementation stack is:
 
 - [`asdf`](https://github.com/asdf-format/asdf) for ASDF reading and validation.
+- [`asdf-astropy`](https://github.com/astropy/asdf-astropy), [`gwcs`](https://github.com/spacetelescope/gwcs), and [`roman-datamodels`](https://github.com/spacetelescope/roman_datamodels) for optional Roman tagged-object support.
 - [`astropy`](https://www.astropy.org/) for tables, FITS export, WCS handling, and units.
 - [`rich`](https://github.com/Textualize/rich) for terminal tree and table rendering.
 - [`fsspec`](https://filesystem-spec.readthedocs.io/) and [`s3fs`](https://s3fs.readthedocs.io/) for optional S3 URI access.

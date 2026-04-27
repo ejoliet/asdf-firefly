@@ -91,15 +91,19 @@ PYTHONPATH=src python -m asdf_firefly.cli --version
 If a configured package index cannot provide build or dev dependencies, use an explicit working index for dev tools, then install the local package without dependency resolution:
 
 ```bash
-python -m pip install pytest ruff -i https://pypi.org/simple
-python -m pip install -e . --no-deps --no-build-isolation
+python -m pip install asdf astropy numpy platformdirs rich pytest ruff -i https://pypi.org/simple
+python -m pip install -e . --no-build-isolation
 ```
+
+Always install and run with the same Python environment. If `which asdf-firefly` points at conda base while dependencies were installed in `.venv`, the console script can fail before CLI error handling with `ModuleNotFoundError`.
 
 ## Dependency Roles
 
 - `asdf`: open ASDF files, validate files, inspect `af.tree`, use `af.search` where it fits user-facing search.
 - `asdf-astropy`: load Astropy-aware tagged objects when needed for coordinates, WCS, tables, and units.
-- Roman ASDF extension packages: support Roman mission-specific tagged objects where needed, preferably as optional dependencies until the required package surface is verified.
+- `gwcs`: load and inspect WCS-bearing tagged objects when optional Roman support is installed.
+- `roman-datamodels`: support Roman mission-specific tagged objects when optional Roman support is installed.
+- Roman ASDF extension packages: optional `roman` extra; missing packages may produce ASDF conversion warnings while metadata inspection continues with raw Python fallback objects.
 - `astropy`: normalize tables, write FITS images, preserve WCS metadata where possible, write ECSV/FITS/VOTable/Parquet.
 - `numpy`: identify array-like data and inspect shape, dtype, dimensionality, masks, and finite statistics.
 - `rich`: render bounded trees and table previews.

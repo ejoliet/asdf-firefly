@@ -171,8 +171,7 @@ Acceptance criteria:
 
 ## Open Decisions
 
-- Decide whether to make `asdf-astropy` a required dependency or an optional astronomy extra.
-- Decide which Roman ASDF extension package or packages are required for real Roman WFI files.
+- `asdf-astropy`, `gwcs`, and `roman-datamodels` are optional Roman extras for now; revisit if core commands require typed Roman objects instead of raw fallback metadata.
 - Decide the exact Firefly open mechanism for local files: Python wrapper, URL launch, upload endpoint, or deployment-specific plugin.
 - Decide whether `fits-header` should inspect only embedded FITS metadata or also synthesized FITS headers from ASDF metadata.
 - Decide which remote authentication profiles, beyond the default S3/AWS provider chain, should be documented.

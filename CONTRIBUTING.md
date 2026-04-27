@@ -24,6 +24,19 @@ If remote source support is being worked on, install the remote extra:
 pip install -e ".[dev,remote]"
 ```
 
+If Roman tagged-object, WCS, coordinate, or unit behavior is being worked on, install the Roman extra:
+
+```bash
+pip install -e ".[dev,roman]"
+```
+
+Use `python -m pip` from the same environment that provides `asdf-firefly`. If a configured private index rejects credentials, use PyPI explicitly:
+
+```bash
+python -m pip install asdf astropy numpy platformdirs rich pytest ruff -i https://pypi.org/simple
+python -m pip install -e ".[dev]" --no-build-isolation
+```
+
 ## Before You Start
 
 Open or comment on an issue before large changes. Small documentation fixes, test improvements, and narrowly scoped bug fixes can go straight to a pull request.
@@ -93,6 +106,7 @@ Include:
 - Python version and operating system.
 - ASDF package version.
 - Astropy package version.
+- Roman extension package versions, such as `roman-datamodels`, `asdf-astropy`, or `gwcs`, if ASDF extension warnings appear.
 - Remote dependency versions, such as `fsspec` and `s3fs`, if the input is a URI.
 - Firefly URL or deployment mode if relevant.
 - The exact command that failed.
