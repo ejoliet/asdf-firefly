@@ -21,6 +21,7 @@ class CliTests(unittest.TestCase):
                 "telescope": "Roman",
                 "instrument": {"name": "WFI"},
             },
+            "catalog": np.array([(1.0,), (2.0,)], dtype=[("flux", "f4")]),
             "data": np.arange(4, dtype=np.float32).reshape(2, 2),
         }
         asdf.AsdfFile(tree).write_to(self.asdf_path)
@@ -56,7 +57,7 @@ class CliTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("ASDF standard:", output.getvalue())
         self.assertIn("Tree keys:", output.getvalue())
-        self.assertIn("Arrays: 1", output.getvalue())
+        self.assertIn("Arrays: 2", output.getvalue())
 
     def test_tree_respects_depth_and_arrays_flag(self) -> None:
         output = StringIO()
@@ -96,6 +97,49 @@ class CliTests(unittest.TestCase):
 
         self.assertEqual(code, 0)
         self.assertIn("Valid ASDF file", output.getvalue())
+
+    def test_tables_and_images_commands_list_discoveries(self) -> None:
+        output = StringIO()
+        with redirect_stdout(output):
+            tables_code = main(["tables", str(self.asdf_path)])
+        self.assertEqual(tables_code, 0)
+        self.assertIn("/catalog", output.getvalue())
+
+        output = StringIO()
+        with redirect_stdout(output):
+            images_code = main(["images", str(self.asdf_path)])
+        self.assertEqual(images_code, 0)
+        self.assertIn("/data", output.getvalue())
+
+    def test_table_and_image_export_write_outputs(self) -> None:
+        table_output = Path(self.tempdir.name) / "catalog.ecsv"
+        image_output = Path(self.tempdir.name) / "data.fits"
+
+        with redirect_stdout(StringIO()):
+            table_code = main(
+                [
+                    "table",
+                    "export",
+                    str(self.asdf_path),
+                    "/catalog",
+                    str(table_output),
+                ]
+            )
+        self.assertEqual(table_code, 0)
+        self.assertTrue(table_output.exists())
+
+        with redirect_stdout(StringIO()):
+            image_code = main(
+                [
+                    "image",
+                    "export",
+                    str(self.asdf_path),
+                    "/data",
+                    str(image_output),
+                ]
+            )
+        self.assertEqual(image_code, 0)
+        self.assertTrue(image_output.exists())
 
 
 if __name__ == "__main__":

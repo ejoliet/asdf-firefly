@@ -65,7 +65,7 @@ Acceptance criteria:
 
 ## Phase 3: Object Discovery
 
-Status: `Planned`
+Status: `Done`
 
 Deliverables:
 
@@ -82,7 +82,7 @@ Acceptance criteria:
 
 ## Phase 4: Table Commands
 
-Status: `Planned`
+Status: `Done`
 
 Deliverables:
 
@@ -105,7 +105,7 @@ Acceptance criteria:
 
 ## Phase 5: Image Commands
 
-Status: `Planned`
+Status: `Done`
 
 Deliverables:
 
@@ -128,7 +128,7 @@ Acceptance criteria:
 
 ## Phase 6: Firefly Integration
 
-Status: `Planned`
+Status: `Done`
 
 Deliverables:
 
@@ -145,7 +145,7 @@ Acceptance criteria:
 
 ## Phase 7: Packaging And Release
 
-Status: `Planned`
+Status: `Done`
 
 Deliverables:
 

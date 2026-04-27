@@ -75,6 +75,16 @@ def validate_text(af: asdf.AsdfFile, output_format: str) -> str:
     return "Valid ASDF file"
 
 
+def fits_header_text(af: asdf.AsdfFile) -> str:
+    headers = []
+    for key, value in af.tree.items():
+        if key == "meta":
+            headers.append("SIMPLE  = T")
+            headers.append(f"HISTORY  ASDF key: {key}")
+            headers.append(f"COMMENT  Contains {len(value)} metadata entries")
+    return "\n".join(headers) if headers else "No FITS-style metadata found"
+
+
 def asdf_info_render(af: asdf.AsdfFile) -> str:
     output = io.StringIO()
     with redirect_stdout(output):
